@@ -1,0 +1,139 @@
+openapi: 3.1.0
+info:
+  title: Pika Creation
+  version: 0.1.0
+  description: Local NestJS API with one user, a mock image provider and persistent SQLite history.
+servers:
+  - url: http://127.0.0.1:8000
+paths:
+  /api/health:
+    get:
+      operationId: health
+      summary: Verify database connectivity
+      responses:
+        '200':
+          description: The database accepted a query.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, database]
+                properties:
+                  status: { type: string, const: ok }
+                  database: { type: string, const: sqlite }
+  /api/generations:
+    get:
+      operationId: listGenerations
+      summary: Read every generation, newest first
+      responses:
+        '200':
+          description: Current snapshots ordered by descending ID.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Generation' }
+    post:
+      operationId: createGeneration
+      summary: Queue one generation without waiting for the mock provider
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          description: Send a fresh UUID per action and reuse it for transport retries.
+          required: false
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GenerationInput' }
+            example:
+              prompt: A tiny astronaut exploring a bioluminescent forest.
+              aspectRatio: '16:9'
+              style: Cinematic
+      responses:
+        '202':
+          description: The queued generation is already persisted.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/Generation' }
+                  - properties: { status: { const: queued } }
+        '200':
+          description: Replaying the same key and inputs returns the existing record in its current state.
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Generation' } }
+        '409':
+          description: Another generation is active (busy) or this key has different inputs (key_reused).
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Error' } }
+        '422':
+          description: Invalid inputs or malformed request key (invalid_input).
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Error' } }
+  /api/fixtures/{filename}:
+    get:
+      operationId: getFixture
+      summary: Read the local mock result
+      parameters:
+        - in: path
+          name: filename
+          required: true
+          schema: { type: string, const: result.png }
+      responses:
+        '200':
+          description: Raw PNG bytes.
+          content: { image/png: {} }
+        '404':
+          description: Unknown filename or missing fixture (not_found).
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Error' } }
+components:
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+    Prompt:
+      type: string
+      pattern: '\S'
+      description: Stored verbatim. A trimmed, case-insensitive match for fail triggers asynchronous failure.
+    AspectRatio: { type: string, enum: ['1:1', '16:9', '9:16'] }
+    Style: { type: string, enum: [Photorealistic, Illustration, Cinematic] }
+    GenerationInput:
+      type: object
+      additionalProperties: false
+      required: [prompt, aspectRatio, style]
+      properties:
+        prompt: { $ref: '#/components/schemas/Prompt' }
+        aspectRatio: { $ref: '#/components/schemas/AspectRatio' }
+        style: { $ref: '#/components/schemas/Style' }
+    Generation:
+      type: object
+      additionalProperties: false
+      required: [id, prompt, aspectRatio, style, status, createdAt, updatedAt, assetUrl, error]
+      properties:
+        id: { type: integer, minimum: 1 }
+        prompt: { $ref: '#/components/schemas/Prompt' }
+        aspectRatio: { $ref: '#/components/schemas/AspectRatio' }
+        style: { $ref: '#/components/schemas/Style' }
+        status: { type: string, enum: [queued, processing, succeeded, failed] }
+        createdAt: { type: string, format: date-time, description: UTC creation time. }
+        updatedAt: { type: string, format: date-time, description: UTC time of the last change. }
+        assetUrl: { type: [string, 'null'], format: uri-reference }
+        error: { anyOf: [{ $ref: '#/components/schemas/Error' }, { type: 'null' }] }
+      allOf:
+        - if: { properties: { status: { const: succeeded } } }
+          then: { properties: { assetUrl: { const: /api/fixtures/result.png } } }
+          else: { properties: { assetUrl: { type: 'null' } } }
+        - if: { properties: { status: { const: failed } } }
+          then: { properties: { error: { type: object } } }
+          else: { properties: { error: { type: 'null' } } }

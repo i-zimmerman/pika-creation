@@ -1,0 +1,48 @@
+{
+  "name": "pika-creation",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.14.0 || >=24.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently --kill-others --names api,web \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "tsx --tsconfig backend/tsconfig.json backend/src/main.ts",
+    "dev:web": "vite --config frontend/vite.config.ts",
+    "build": "npm run build:api && npm run build:web",
+    "build:api": "tsc -p backend/tsconfig.build.json",
+    "build:web": "tsc --noEmit -p frontend && vite build --config frontend/vite.config.ts",
+    "test": "npm run test:api && npm run test:web",
+    "test:api": "tsc --noEmit -p backend && vitest run --root backend",
+    "test:web": "vitest run --config frontend/vite.config.ts",
+    "test:e2e": "playwright test -c frontend/playwright.config.ts",
+    "reset": "tsx backend/src/reset.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
+    "@nestjs/common": "11.2.14",
+    "@nestjs/core": "11.2.14",
+    "@nestjs/platform-express": "11.2.14",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "7.18.8",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/express": "5.0.6",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "concurrently": "10.1.0",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

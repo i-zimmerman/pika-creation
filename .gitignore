@@ -1,0 +1,35 @@
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Local data and environments
+.data/
+*.sqlite
+*.sqlite3
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+
+# Node, builds and tests
+node_modules/
+dist/
+coverage/
+.coverage
+*.tsbuildinfo
+playwright-report/
+test-results/
+blob-report/
+*.log
+
+# Local tools and design files
+.DS_Store
+.idea/
+.vscode/
+*.fig
+*.pen

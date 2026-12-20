@@ -1,0 +1,114 @@
+@import 'tailwindcss' source('../../');
+
+@custom-variant compact (@media (height < 35rem));
+
+@theme {
+  --font-sans: 'Archivo Variable', Arial, sans-serif;
+
+  --color-canvas: #faf8f4;
+  --color-panel: #ffffff;
+  --color-rail: #fdfcfa;
+  --color-rail-border: #f2f1f0;
+  --color-ink: #0d0d0d;
+  --color-heading: #111111;
+  --color-description: #22222299;
+  --color-placeholder: #11111180;
+  --color-icon: #22222280;
+  --color-active: #222222;
+  --color-field: #0d0d0d08;
+  --color-selected: #0d0d0d0d;
+  --color-outline: #0d0d0d1a;
+  --color-promo: #111111;
+  --color-results: #222222;
+  --color-action: #000000;
+  --color-on-action: #fcfaf7;
+
+  --text-tooltip: 12px;
+  --text-tooltip--line-height: 16px;
+  --text-control: 14px;
+  --text-control--line-height: 1.35;
+  --text-body: 16px;
+  --text-body--line-height: 1.35;
+  --text-card: 20px;
+  --text-card--line-height: 1.25;
+  --text-display: clamp(1.5rem, 5vw, 59px);
+  --text-display--line-height: 1;
+  --tracking-copy: 0.02em;
+  --tracking-display: 0.03em;
+
+  --spacing-composer: 473px;
+  --spacing-rail: 73px;
+  --spacing-target: 44px;
+  --spacing-search: 54px;
+  --spacing-card-caption: 23px;
+  --container-catalog: 1566px;
+  --container-card: 379px;
+  --radius-thumbnail: 8.586px;
+  --radius-control: 12px;
+  --radius-panel: 24px;
+  --shadow-app-title: 0 4px 28px #0000000d, 0 4px 21px #0000000d;
+  --shadow-menu: 0 2px 4px #0d0d0d0a, 0 8px 20px -4px #0d0d0d1a, 0 24px 40px -10px #0d0d0d20;
+  --shadow-tooltip: 0 2px 3.5px #0d0d0d0a, 0 8px 17.5px #0d0d0d1a, 0 24px 42px #0d0d0d2e;
+}
+
+/* Archivo's variable width compensates for differences from Telka in the design. */
+@utility type-card-title {
+  @apply text-card font-medium tracking-copy;
+  font-stretch: 105%;
+}
+
+@utility type-card-description {
+  @apply text-card font-light tracking-copy;
+  font-stretch: 105.25%;
+}
+
+@utility type-search {
+  @apply text-body font-light tracking-copy;
+  font-stretch: 104.5%;
+}
+
+@utility type-display {
+  @apply text-display tracking-display uppercase;
+  font-weight: 750;
+  font-stretch: 107%;
+}
+
+@utility type-app-title {
+  @apply text-tooltip leading-none tracking-[0.1em] uppercase;
+  font-stretch: 107%;
+  font-weight: 750;
+}
+
+@utility type-setting {
+  @apply text-control font-medium tracking-copy;
+  font-stretch: 103%;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink;
+    font-stretch: 103%;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
+    }
+  }
+}
